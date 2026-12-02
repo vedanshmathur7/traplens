@@ -1,0 +1,8 @@
+.venv
+.git
+**/__pycache__
+.pytest_cache
+.env
+demo_run
+docs/misread-demo.mp4
+kaggle
