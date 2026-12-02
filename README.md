@@ -1,9 +1,9 @@
-# MISREAD: a visual task factory for where AI misreads the charts that matter
+# TrapLens: where AI misreads the charts that matter
 
-**Innodata AI Hackathon 2026, Track 2 (Visual Task Factory)**
+**Same data, same question, one misleading chart design. TrapLens measures when AI copilots misread the charts people act on.**
 
 AI copilots now read dashboards, board decks and patient charts, then summarise them for people who act on the summary.
-MISREAD is a reusable factory that **generates realistic decision charts with verified answers** and measures **where
+TrapLens (Python package: `misread`) is a reusable factory that **generates realistic decision charts with verified answers** and measures **where
 frontier multimodal models misread them, and why**.
 
 > **The core idea is minimal pairs.** Every task is rendered twice from the *same* data: once as a clean reference chart
@@ -14,7 +14,7 @@ frontier multimodal models misread them, and why**.
 
 [![3-minute demo: a model reads a blood-pressure spike as a drop once the time axis is reversed. Click to watch the full video.](docs/teaser.gif)](docs/misread-demo.mp4)
 
-▶ **[Watch the 3½-minute demo video on YouTube](https://youtu.be/Mtcee8EU05o)** (or [the mp4 in this repo](docs/misread-demo.mp4)): the problem, the factory, the 8 gates, the live console and the results. Solution deck: [docs/MISREAD_solution_deck.pdf](docs/MISREAD_solution_deck.pdf).
+▶ **[Watch the 3½-minute demo video on YouTube](https://youtu.be/Mtcee8EU05o)** (or [the mp4 in this repo](docs/misread-demo.mp4)): the problem, the factory, the 8 gates, the live console and the results.
 
 ![A real misread: the same blood-pressure data, the same question; the model flips the sign of the change when the time axis is reversed](docs/hero.png)
 
@@ -34,7 +34,9 @@ cp .env.example .env                                  # add any keys you have (A
 uv run misread eval                                   # cached + resumable; skips models without keys
 uv run misread analyze                                # results/summary.json + results/REPORT.md
 ```
-Docker: `docker build -t misread . && docker run -p 8000:8000 misread`
+Docker: `docker build -t traplens . && docker run -p 8000:8000 traplens`
+
+Public deploy (free, no keys): Render → New → Blueprint → this repo (uses `render.yaml`). The container honours `$PORT`.
 
 ---
 
