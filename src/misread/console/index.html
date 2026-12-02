@@ -4,15 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TrapLens — where AI misreads the charts that matter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='14' width='5' height='14' rx='1.5' fill='%237c8cff'/%3E%3Crect x='11' y='8' width='5' height='20' rx='1.5' fill='%237c8cff'/%3E%3Crect x='19' y='18' width='5' height='10' rx='1.5' fill='%237c8cff'/%3E%3Cpath d='M4 6 L28 26' stroke='%23ff7a45' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
 <body>
 <header class="top">
   <div class="brand">
-    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="14" width="5" height="14" rx="1.5"/><rect x="11" y="8" width="5" height="20" rx="1.5"/><rect x="19" y="18" width="5" height="10" rx="1.5"/><path d="M4 6 L28 26" /></svg>
+    <div class="logo-wrap"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="14" width="5" height="14" rx="1.5"/><rect x="11" y="8" width="5" height="20" rx="1.5"/><rect x="19" y="18" width="5" height="10" rx="1.5"/><path d="M4 6 L28 26" /></svg></div>
     <div>
-      <div class="name">TrapLens</div>
-      <div class="tag">A visual task factory that finds where AI misreads the charts behind real decisions</div>
+      <div class="name">Trap<span>Lens</span></div>
+      <div class="tag">Find where AI misreads the charts behind real decisions</div>
     </div>
   </div>
   <nav class="tabs" role="tablist">
@@ -21,15 +24,35 @@
     <button role="tab" data-tab="explore">Explore tasks</button>
     <button role="tab" data-tab="human">Beat the AI</button>
   </nav>
-  <button class="ghost theme" id="themeBtn" title="Toggle light / dark">◐</button>
+  <button class="ghost theme" id="themeBtn" title="Toggle light / dark" aria-label="Toggle light or dark theme"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
 </header>
 
 <main>
   <!-- ============================== FACTORY ============================== -->
   <section id="tab-factory" class="tab active">
-    <p class="lede">Pick a domain, a chart, a <b>trap</b> and a question. The factory writes the ground-truth data first,
-      draws a <b>clean</b> chart and a <b>trap</b> chart from the <i>same</i> data, and keeps the task only if all
-      8 validation gates pass. If a model is right on the clean chart and wrong on the trap chart, the trap caused it.</p>
+    <div class="hero">
+      <div>
+        <span class="eyebrow"><i></i>AI safety for the charts people act on</span>
+        <h1>Same data, one trap.<br><span class="g">Watch AI misread it.</span></h1>
+        <p>AI copilots now summarise dashboards, board decks and patient charts. TrapLens draws every chart twice from the
+          <b>same</b> data, once clean and once with one common design trap, and measures exactly when a model's answer flips.</p>
+        <div class="hero-ctas"><a class="primary" href="#build" style="text-decoration:none">Build a test pair</a><button class="ghost" onclick="showTab('findings')">See the findings →</button></div>
+        <div class="stats">
+          <div class="stat"><div class="v" data-count="192">192</div><div class="k">verified chart pairs</div></div>
+          <div class="stat"><div class="v" data-count="8">8</div><div class="k">validation gates</div></div>
+          <div class="stat"><div class="v" data-count="1920">1,920</div><div class="k">graded AI answers</div></div>
+          <div class="stat"><div class="v hot">−40 pts</div><div class="k">worst accuracy drop</div></div>
+        </div>
+      </div>
+      <div class="demo" id="demo">
+        <div class="demo-pair"><div class="demo-fig"><span class="lab clean">CLEAN</span><img id="demoClean" alt="clean chart"></div>
+          <div class="demo-fig"><span class="lab trap">TRAP · reversed time</span><img id="demoTrap" alt="trap chart"></div></div>
+        <div class="demo-q" id="demoQ">Loading a real example…</div>
+        <div class="demo-ans" id="demoAns"></div>
+        <div class="demo-foot" id="demoFoot"></div>
+      </div>
+    </div>
+    <div class="section-h" id="build"><h3>Build a test pair</h3><span>Pick a domain, chart, trap and question. A task ships only if all 8 gates pass.</span></div>
     <div class="controls card">
       <label>Domain<select id="fSkin"></select></label>
       <label>Trap<select id="fTrap"></select></label>
@@ -40,7 +63,7 @@
     </div>
     <p class="hint" id="trapHint"></p>
     <div id="genOut" class="gen-out empty">
-      <div class="empty-state">Choose settings and press <b>Generate pair</b>. Takes ~5–15 seconds, because every candidate is checked by OCR and pixel tests.</div>
+      <div class="empty-state"><div class="big">Your pair will appear here</div>Choose settings and press <b>Generate pair</b>. Every candidate is checked by two solvers, OCR and pixel tests before it is kept.</div>
     </div>
   </section>
 
@@ -79,7 +102,7 @@
     <div class="human card">
       <div class="h-left"><div class="imgwrap" id="hImg"></div></div>
       <div class="h-right">
-        <div class="score" id="hScore">Score: 0 / 0</div>
+        <div class="score" id="hScore">Your score · 0 / 0</div>
         <div class="q" id="hQ">Loading…</div>
         <div id="hInput"></div>
         <div class="row"><button class="primary" id="hSubmit">Submit</button><button class="ghost" id="hNext">Skip / next</button></div>
@@ -88,6 +111,7 @@
     </div>
   </section>
 </main>
+<footer class="foot"><span>TrapLens · open source · ground truth from data, never from a model</span><a href="https://github.com/vedanshmathur7/traplens" target="_blank" rel="noopener">GitHub →</a></footer>
 
 <div class="modal" id="modal" hidden><div class="modal-box"><button class="ghost close" id="modalClose" aria-label="Close">✕</button><div id="modalBody"></div></div></div>
 <div class="tooltip" id="tip" hidden></div>
