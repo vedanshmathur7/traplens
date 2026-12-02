@@ -1,0 +1,11 @@
+# One-click public deploy of the TrapLens console on Render's free tier.
+# Render dashboard -> New -> Blueprint -> pick this repo. No API keys needed:
+# the console serves the committed tasks and results.
+services:
+  - type: web
+    name: traplens
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/overview
+    autoDeploy: true
