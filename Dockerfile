@@ -10,4 +10,6 @@ COPY . .
 RUN uv sync --frozen --no-dev
 EXPOSE 8000
 # Serves the committed task set + results. Regenerate with: docker run misread uv run misread generate --n 24 --out /tmp/x
-CMD ["uv", "run", "--no-dev", "misread", "serve", "--host", "0.0.0.0", "--port", "8000"]
+# PORT is set by hosts such as Render / Hugging Face Spaces; defaults to 8000 locally.
+ENV PORT=8000
+CMD ["sh", "-c", "uv run --no-dev misread serve --host 0.0.0.0 --port ${PORT}"]
