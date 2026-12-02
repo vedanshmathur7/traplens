@@ -1,4 +1,4 @@
-/* MISREAD Console — vanilla JS, no build step. */
+/* TrapLens Console — vanilla JS, no build step. */
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const pct = (x) => (x == null || isNaN(x) ? "–" : `${Math.round(100 * x)}%`);
@@ -22,13 +22,12 @@ async function api(path, opts) {
 }
 
 /* ---------------- theme & tabs ---------------- */
-const savedTheme = localStorage.getItem("misread-theme");
-if (savedTheme) document.documentElement.dataset.theme = savedTheme;
-else if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme = "dark";
+let savedTheme = null; try { savedTheme = localStorage.getItem("traplens-theme"); } catch (e) {}
+document.documentElement.dataset.theme = savedTheme || "dark";
 $("#themeBtn").onclick = () => {
   const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   document.documentElement.dataset.theme = t;
-  localStorage.setItem("misread-theme", t);
+  try { localStorage.setItem("traplens-theme", t); } catch (e) {}
 };
 const loaded = {};
 document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
@@ -123,14 +122,20 @@ async function initFactory() {
 let lastGen = null;
 async function generate() {
   const btn = $("#genBtn");
-  btn.disabled = true; btn.innerHTML = `<span class="spinner"></span>Building & validating…`;
+  btn.disabled = true; btn.innerHTML = `<span class="spinner"></span>Validating…`;
+  const steps = Object.values(GATE_NAMES);
+  $("#genOut").innerHTML = `<div class="progress"><div class="muted">Writing ground-truth data, rendering both charts, then running every gate…</div>
+    <div class="bar"><i id="pBar"></i></div><ol>${steps.map((n, i) => `<li id="pg${i}"><span class="s"></span>${esc(n)}</li>`).join("")}</ol></div>`;
+  let k = 0;
+  const tick = () => { if (k > 0) $(`#pg${k - 1}`)?.classList.replace("run", "done"); if (k < steps.length) { $(`#pg${k}`)?.classList.add("run"); const b = $("#pBar"); if (b) b.style.width = `${Math.min(92, (k + 1) * 11)}%`; k++; } };
+  tick(); const timer = setInterval(tick, 1400);
   const body = { skin: $("#fSkin").value, chart: $("#fChart").value, trap: $("#fTrap").value, reasoning: $("#fReason").value, difficulty: $("#fDiff").value };
   try {
     lastGen = await api("/api/generate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     renderGen(true);
   } catch (e) {
     $("#genOut").innerHTML = `<div class="empty-state">Something went wrong: ${esc(e.message)}</div>`;
-  } finally { btn.disabled = false; btn.textContent = "Generate pair"; }
+  } finally { clearInterval(timer); btn.disabled = false; btn.textContent = "Generate pair"; }
 }
 function renderGen(show) {
   const g = lastGen, out = $("#genOut");
@@ -277,7 +282,7 @@ $("#hSubmit").onclick = async () => {
   $("#hSubmit").disabled = true;
   const r = await api("/api/human", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ task_id: H.task_id, variant: H.variant, answer: v }) });
   score[0] += r.correct ? 1 : 0; score[1] += 1;
-  $("#hScore").textContent = `Score: ${score[0]} / ${score[1]}`;
+  $("#hScore").textContent = `Your score · ${score[0]} / ${score[1]}`;
   const t = await api(`/api/task/${encodeURIComponent(H.task_id)}`);
   const ms = relevantMarks(r.marks, t.question, t.answer, t.data);
   $("#hSvg").innerHTML = ms.map((m) => `<circle class="hl" cx="${m.px}" cy="${m.py}" r="13"/>`).join("");
@@ -287,6 +292,26 @@ $("#hSubmit").onclick = async () => {
     ${models ? `<table class="m"><tr><th>Model</th><th>Its answer here</th><th></th></tr>${models}</table>` : ""}`;
 };
 document.addEventListener("keydown", (e) => { if (e.key === "Enter" && $("#tab-human").classList.contains("active") && !$("#hSubmit").disabled) $("#hSubmit").click(); });
+
+/* ---------------- hero demo ---------------- */
+async function loadDemo() {
+  const id = "cli-line-reversed_time-delta-e-88000";
+  try {
+    const t = await api(`/api/task/${encodeURIComponent(id)}`);
+    $("#demoClean").src = `/api/img/${encodeURIComponent(id)}/clean.png`;
+    $("#demoTrap").src = `/api/img/${encodeURIComponent(id)}/trap.png`;
+    $("#demoQ").innerHTML = `<b style="color:var(--text)">Q.</b> ${esc(t.question.text)} <span class="muted">· verified answer ${fmtAnswer(t.answer, t.question).replace('class="v"', 'style="font-family:var(--mono);color:var(--text);font-weight:700"')}</span>`;
+    const by = {}; t.responses.forEach((r) => { (by[r.model] ||= {})[r.variant] = r; });
+    const pick = Object.entries(by).find(([m, v]) => v.clean && v.trap && v.clean.correct && !v.trap.correct);
+    if (pick) {
+      const [m, v] = pick;
+      $("#demoAns").innerHTML = `<div class="verdict-chip right"><span>On the clean chart</span><span class="num">${esc(v.clean.final)}</span><span class="ok-ink">✓</span></div>
+        <div class="verdict-chip wrong"><span>On the trap chart</span><span class="num">${esc(v.trap.final)}</span><span class="no-ink">✗</span></div>`;
+      $("#demoFoot").textContent = `${m} · same data, same question. Only the time axis direction changed, and the spike became a drop.`;
+    }
+  } catch (e) { $("#demo").style.display = "none"; }
+}
+loadDemo();
 
 /* ---------------- boot ---------------- */
 addEventListener("hashchange", () => { const n = location.hash.slice(1); if (document.getElementById(`tab-${n}`)) showTab(n); });
